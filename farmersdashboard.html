@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Farmer Dashboard - Smart Farm System</title>
+  <link rel="stylesheet" href="design.css">
+  <style>
+    /* Extra dashboard-specific tweaks */
+    .dashboard-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(255,255,255,0.95);
+      border-radius: 12px;
+      padding: 18px 30px 10px 30px;
+      margin-bottom: 18px;
+      box-shadow: 0 2px 8px rgba(46,125,50,0.08);
+    }
+    .dashboard-header h1 {
+      margin: 0;
+      font-size: 2.1em;
+      color: #2e7d32;
+    }
+    .dashboard-header nav a {
+      margin: 0 10px;
+      font-size: 1.08em;
+    }
+    .dashboard-form label {
+      margin-top: 18px;
+      font-size: 1.08em;
+    }
+    .dashboard-form input, .dashboard-form select {
+      margin-bottom: 14px;
+    }
+    .dashboard-form {
+      margin-top: 18px;
+    }
+    .dashboard-form button {
+      width: 100%;
+      font-size: 1.1em;
+      padding: 12px 0;
+      margin-top: 18px;
+    }
+    .recommendation {
+      margin-top: 28px;
+      font-size: 1.15em;
+      min-height: 40px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="dashboard-header">
+  <h1 class="title">Farmtin</h1>
+  <nav>
+    <a href="home page.html">Home</a>
+    <a href="login.html">Login</a>
+    <a href="register.html">Register</a>
+    <a href="farmersdashboard.html" class="active">Dashboard</a>
+    <a href="history.html">Reports / History</a>
+  </nav>
+</div>
+
+<div class="container">
+  <h2 style="text-align:center; margin-bottom: 18px;">Farmer Dashboard / Advisory Interface</h2>
+  <form class="dashboard-form" action="recommendation.php" method="POST">
+    <label for="soil_condition">Soil Moisture</label>
+    <select name="soil_condition" id="soil_condition">
+        <option value="">Select</option>
+        <option value="dry">Dry</option>
+        <option value="moist">Moist</option>
+        <option value="wet">Wet</option>
+    </select><br>
+
+    <label for="temperature">What is today's temperature?</label>
+    <select name="temperature" id="temperature">
+       <option value="">Select</option>
+       <option value="hot">Hot</option>
+       <option value="warm">Warm</option>
+       <option value="cool">Cool</option>
+       <option value="cold">Cold</option>
+    </select><br>
+
+    <label for="rainfall">Recent rainfall experienced?<span style="color:#888;font-size:0.95em;">(Optional)</span></label>
+    <select name="rainfall" id="rainfall">
+       <option value="">Select</option>
+       <option value="high">High</option>
+        <option value="moderate">Moderate</option>
+       <option value="low">Low</option>
+       <option value="none">None</option>
+    </select><br>
+
+    <label for="crop">The type of Crop</label>
+    <select name="crop" id="crop" required>
+      <option value="">Select Crop</option>
+      <option value="Maize">Maize</option>
+      <option value="Beans">Beans</option>
+      <option value="Rice">Rice</option>
+      <option value="Wheat">Wheat</option>
+      <option value="Potato">Potato</option>
+      <option value="Soybean">Soybean</option>
+      <option value="Tea">Tea</option>
+      <option value="Banana">Banana</option>
+  
+    </select><br>
+
+    <button class="button" type="submit">Get Recommendation</button>
+  </form>
+
+  <!-- Recommendation display removed from dashboard. Results are available on recommendation.html or recommendation.php -->
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>

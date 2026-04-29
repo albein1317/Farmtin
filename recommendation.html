@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Recommendation - Farmtin</title>
+  <link rel="stylesheet" href="design.css">
+  <style>
+    .rec-box { padding: 20px; background:#fff; border-radius:12px; max-width:900px; margin:24px auto; }
+    .rec-meta { color:#666; font-size:0.95em; margin-bottom:10px; }
+    .rec-text { font-size:1.05em; color:#1b5e20; background:#f1f8e9; padding:12px; border-radius:8px; }
+    .loading { text-align:center; color:#666; padding:40px 0; }
+  </style>
+</head>
+<body>
+<?php if (file_exists('menu.php')) include 'menu.php'; ?>
+<div class="container">
+  <h2 style="text-align:center; margin-bottom:18px;">Latest Recommendation</h2>
+
+  <div id="content">
+    <div class="loading">Loading recommendation…</div>
+  </div>
+</div>
+
+<script>
+async function loadRecommendation() {
+  try {
+    const res = await fetch('recommendation.php?format=json', { credentials: 'same-origin' });
+    const json = await res.json();
+    const container = document.getElementById('content');
+    container.innerHTML = '';
+    if (json.ok && json.data) {
+      const r = json.data;
+      const box = document.createElement('div');
+      box.className = 'rec-box';
+
+      const meta = document.createElement('div');
+      meta.className = 'rec-meta';
+  meta.textContent = `Date: ${r.entry_date || ''}  |  Crop: ${r.crop || ''}`;
+
+      const ul = document.createElement('ul');
+      ul.style.marginBottom = '10px';
+      ul.style.color = '#333';
+      ul.innerHTML = `<li>Soil: ${r.soil_condition || ''}</li><li>Temperature: ${r.temperature || ''}</li><li>Rainfall: ${r.rainfall || ''}</li>`;
+
+      const text = document.createElement('div');
+      text.className = 'rec-text';
+      text.innerHTML = (r.recommendation || '').replace(/\n/g, '<br>');
+
+      const actions = document.createElement('div');
+      actions.style.marginTop = '14px';
+      actions.innerHTML = '<a href="farmersdashboard.php"><button>Dashboard</button></a> <a href="history.php" style="margin-left:10px;"><button>View History</button></a>';
+
+      box.appendChild(meta);
+      box.appendChild(ul);
+      box.appendChild(text);
+      box.appendChild(actions);
+
+      container.appendChild(box);
+    } else if (json.ok && json.data && json.data.recommendation) {
+      // fallback when only recommendation string present
+      const box = document.createElement('div');
+      box.className = 'rec-box';
+      box.innerHTML = `<div class="rec-text">${(json.data.recommendation || '').replace(/\n/g,'<br>')}</div>`;
+      container.appendChild(box);
+    } else {
+      const box = document.createElement('div');
+      box.className = 'rec-box';
+      box.innerHTML = '<p style="color:#666; text-align:center;">No recommendations available yet. Submit a request from the <a href="farmersdashboard.php">dashboard</a>.</p>';
+      container.appendChild(box);
+    }
+  } catch (e) {
+    const container = document.getElementById('content');
+    container.innerHTML = '<div class="rec-box"><p style="color:red; text-align:center;">Error loading recommendation.</p></div>';
+    console.error(e);
+  }
+}
+
+loadRecommendation();
+</script>
+</body>
+</html>

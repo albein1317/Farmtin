@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reports / History - Farmtin Farm System</title>
+  <link rel="stylesheet" href="design.css">
+</head>
+<body>
+<header>
+  <h1 class="title">Farmtin</h1>
+  <nav>
+    <a href="home page.html">Home</a>
+    <a href="login.html">Login</a>
+    <a href="register.html">Register</a>
+    <a href="farmersdashboard.html">Dashboard</a>
+    <a href="history.html" class="active">History</a>
+    <a href="contact.html">Contact</a>
+  </nav>
+</header>
+<div class="container">
+  <h2>History Interface</h2>
+  <label>Filter by Crop</label>
+  <select id="filterCrop">
+    <option value="">All</option>
+    <option>Maize</option>
+    <option>Beans</option>
+    <option>Rice</option>
+    <option>Wheat</option>
+    <option>Potatoes</option>
+    <option>Soybean</option>
+    <option>Tea</option>
+    <option>Banana</option>
+    </select>
+  <label>Filter by Date Range</label>
+  <input type="date" id="startDate"> to <input type="date" id="endDate">
+  <button class="button" onclick="filterHistory()">Apply Filter</button>
+  <button class="button" onclick="resetHistory()">Reset</button>
+  <table id="historyTable">
+    <thead>
+      <tr>
+        <th>Date</th>
+        <th>Crop</th>
+        <th>Soil condition</th>
+        <th>Temperature</th>
+        <th>Recommendation</th>
+      </tr>
+    </thead>
+    <tbody>
+      <!-- Rows will be populated by JavaScript fetching history.php?format=json -->
+    </tbody>
+  </table>
+</div>
+</body>
+<script>
+async function fetchHistory(params = {}){
+  const qs = new URLSearchParams(params).toString();
+  const url = 'history.php?format=json' + (qs ? '&' + qs : '');
+  try {
+    const res = await fetch(url, { credentials: 'same-origin' });
+    const json = await res.json();
+    const tbody = document.querySelector('#historyTable tbody');
+    tbody.innerHTML = '';
+    if (json.ok && Array.isArray(json.data)){
+      for (const r of json.data){
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${r.entry_date || ''}</td><td>${r.crop || ''}</td><td>${r.soil_condition || ''}</td><td>${r.temperature || ''}</td><td>${(r.recommendation||'').replace(/\n/g,'<br>')}</td>`;
+        tbody.appendChild(tr);
+      }
+    } else {
+      const tr = document.createElement('tr');
+      tr.innerHTML = '<td colspan="5" style="color:#666; text-align:center;">No history available.</td>';
+      tbody.appendChild(tr);
+    }
+  } catch (e) {
+    const tbody = document.querySelector('#historyTable tbody');
+    tbody.innerHTML = '<tr><td colspan="5" style="color:red; text-align:center;">Error loading history.</td></tr>';
+    console.error(e);
+  }
+}
+
+function filterHistory(){
+  const crop = document.getElementById('filterCrop').value;
+  const start = document.getElementById('startDate').value;
+  const end = document.getElementById('endDate').value;
+  const params = {};
+  if (crop) params.crop = crop;
+  if (start) params.start = start;
+  if (end) params.end = end;
+  fetchHistory(params);
+}
+
+function resetHistory(){
+  document.getElementById('filterCrop').value = '';
+  document.getElementById('startDate').value = '';
+  document.getElementById('endDate').value = '';
+  fetchHistory();
+}
+
+// initial load
+fetchHistory();
+</script>
+</body>
+</html>
